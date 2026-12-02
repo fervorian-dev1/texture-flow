@@ -12,8 +12,13 @@ namespace TextureFlow;
 // Add number editors without replacing any existing slider, range, event or saved setting.
 public static class SliderNumbers {
  static readonly ConditionalWeakTable<Slider,Editor> editors=new();
- [ModuleInitializer] public static void Register()=>EventManager.RegisterClassHandler(typeof(Slider),FrameworkElement.LoadedEvent,new RoutedEventHandler(Loaded));
- static void Loaded(object sender,RoutedEventArgs e){if(sender is Slider slider&&ReferenceEquals(e.OriginalSource,slider)&&Window.GetWindow(slider) is MainWindow)slider.Dispatcher.BeginInvoke(DispatcherPriority.Loaded,new Action(()=>Attach(slider)));}
+ static readonly ConditionalWeakTable<MainWindow,object> watched=new();
+ [ModuleInitializer] public static void Register()=>EventManager.RegisterClassHandler(typeof(MainWindow),FrameworkElement.LoadedEvent,new RoutedEventHandler(Loaded));
+ static void Loaded(object sender,RoutedEventArgs e){if(sender is not MainWindow main||!ReferenceEquals(e.OriginalSource,main)||watched.TryGetValue(main,out _))return;watched.Add(main,new object());bool queued=false;long last=0;
+  void Queue(){if(queued)return;queued=true;main.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle,new Action(()=>{queued=false;if(main.IsLoaded)Scan(main);}));}
+  main.LayoutUpdated+=(_,_)=>{long now=Environment.TickCount64;if(now-last<100)return;last=now;Queue();};Queue();
+ }
+ static void Scan(DependencyObject root){var found=new List<Slider>();void Visit(DependencyObject node){foreach(var item in LogicalTreeHelper.GetChildren(node))if(item is DependencyObject child){if(child is Slider slider)found.Add(slider);else Visit(child);}}Visit(root);foreach(var slider in found)Attach(slider);}
  public static TextBox? Attach(Slider slider){if(editors.TryGetValue(slider,out var existing))return existing.Input;if(slider.Parent is not Panel panel)return null;int index=panel.Children.IndexOf(slider);if(index<0)return null;
   var row=new Grid{HorizontalAlignment=slider.HorizontalAlignment,VerticalAlignment=slider.VerticalAlignment};row.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});row.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
   Grid.SetRow(row,Grid.GetRow(slider));Grid.SetColumn(row,Grid.GetColumn(slider));Grid.SetRowSpan(row,Grid.GetRowSpan(slider));Grid.SetColumnSpan(row,Grid.GetColumnSpan(slider));DockPanel.SetDock(row,DockPanel.GetDock(slider));Panel.SetZIndex(row,Panel.GetZIndex(slider));
