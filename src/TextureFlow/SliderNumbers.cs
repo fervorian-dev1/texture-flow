@@ -14,9 +14,11 @@ public static class SliderNumbers {
  static readonly ConditionalWeakTable<Slider,Editor> editors=new();
  static readonly ConditionalWeakTable<MainWindow,object> watched=new();
  [ModuleInitializer] public static void Register()=>EventManager.RegisterClassHandler(typeof(MainWindow),FrameworkElement.LoadedEvent,new RoutedEventHandler(Loaded));
- static void Loaded(object sender,RoutedEventArgs e){if(sender is not MainWindow main||!ReferenceEquals(e.OriginalSource,main)||watched.TryGetValue(main,out _))return;watched.Add(main,new object());bool queued=false;long last=0;
-  void Queue(){if(queued)return;queued=true;main.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle,new Action(()=>{queued=false;if(main.IsLoaded)Scan(main);}));}
-  main.LayoutUpdated+=(_,_)=>{long now=Environment.TickCount64;if(now-last<100)return;last=now;Queue();};Queue();
+ static void Loaded(object sender,RoutedEventArgs e){if(sender is not MainWindow main||!ReferenceEquals(e.OriginalSource,main)||watched.TryGetValue(main,out _))return;watched.Add(main,new object());
+  var pending=new DispatcherTimer(DispatcherPriority.Background,main.Dispatcher){Interval=TimeSpan.FromMilliseconds(100)};
+  pending.Tick+=(_,_)=>{pending.Stop();if(main.IsLoaded)Scan(main);};
+  main.LayoutUpdated+=(_,_)=>{if(main.IsVisible&&!pending.IsEnabled)pending.Start();};main.Closed+=(_,_)=>pending.Stop();
+  main.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle,new Action(()=>{if(main.IsLoaded)Scan(main);}));
  }
  static void Scan(DependencyObject root){var found=new List<Slider>();void Visit(DependencyObject node){foreach(var item in LogicalTreeHelper.GetChildren(node))if(item is DependencyObject child){if(child is Slider slider)found.Add(slider);else Visit(child);}}Visit(root);foreach(var slider in found)Attach(slider);}
  public static TextBox? Attach(Slider slider){if(editors.TryGetValue(slider,out var existing))return existing.Input;if(slider.Parent is not Panel panel)return null;int index=panel.Children.IndexOf(slider);if(index<0)return null;
