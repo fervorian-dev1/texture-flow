@@ -1,0 +1,56 @@
+<UserControl x:Class="TextureFlow.GifTab" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:TextureFlow" Background="#151923" Foreground="#E8EDF7">
+<UserControl.Resources>
+<local:ProjectNameConverter x:Key="ProjectName"/>
+<Style TargetType="TextBlock"><Setter Property="Margin" Value="4"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
+<Style TargetType="Button"><Setter Property="Margin" Value="4"/><Setter Property="Padding" Value="12,9"/><Setter Property="Foreground" Value="#182030"/></Style>
+<Style TargetType="ComboBox"><Setter Property="Margin" Value="4"/><Setter Property="Padding" Value="6"/><Setter Property="Foreground" Value="#182030"/></Style>
+<Style TargetType="CheckBox"><Setter Property="Margin" Value="5"/><Setter Property="Foreground" Value="#E8EDF7"/></Style>
+</UserControl.Resources>
+<DockPanel Margin="16">
+<DockPanel DockPanel.Dock="Top"><WrapPanel DockPanel.Dock="Right"><Button Content="Open GIF guide" Click="Guide"/><Button Content="Try an example" Click="Example"/><Button Content="Save GIF work" Click="Save"/><Button Content="Open GIF work" Click="Open"/></WrapPanel><StackPanel><TextBlock Text="A LITTLE MOVING STICKER" FontSize="24" FontWeight="Bold"/><TextBlock Text="Pick your avatar picture. Paint a spot. Put a GIF there. We do the Unity setup." Foreground="#AFC0D8"/></StackPanel></DockPanel>
+<Border DockPanel.Dock="Bottom" Padding="9" Margin="4,10,4,0" Background="#25364E"><TextBlock x:Name="Message" Text="Start at 1 Picture, or click Try an example. Your other tabs keep their own work."/></Border>
+<Grid x:Name="WorkPanel"><Grid.ColumnDefinitions><ColumnDefinition Width="430"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+<TabControl x:Name="Steps" Background="#151923" BorderBrush="#52647F" Foreground="#182030" Margin="0,8,10,0">
+<TabItem Header="1 Picture"><ScrollViewer VerticalScrollBarVisibility="Auto" Foreground="#E8EDF7"><StackPanel Margin="7">
+<TextBlock Text="1. Pick the picture on your avatar" FontSize="19" FontWeight="Bold"/><TextBlock Text="This is the shirt, shoe or other texture where your moving sticker will go. Your original file stays safe."/>
+<TextBlock Text="Which Unity project has your avatar?"/><ComboBox x:Name="ProjectChoice" SelectionChanged="ProjectChanged"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource ProjectName}}" ToolTip="{Binding}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+<Button Content="Find my project folder..." Click="ProjectFolder"/><Button Content="Choose my avatar picture..." Click="PictureFile" Background="#63D9CA"/><Button Content="Find the picture in my project..." Click="PictureBrowser"/><TextBlock x:Name="PictureState" Text="No avatar picture yet." Foreground="#AFC0D8"/>
+<Button Content="Copy my scrolling picture and painted areas" Click="CopyScrolling"/><TextBlock Text="Makes a separate copy here. Give each painted area a GIF in step 3; your existing effects stay in their original tab." Foreground="#AFC0D8"/>
+<Button Content="Next: paint a spot" Tag="1" Click="Next" Background="#63D9CA"/>
+</StackPanel></ScrollViewer></TabItem>
+<TabItem Header="2 Spot"><ScrollViewer VerticalScrollBarVisibility="Auto" Foreground="#E8EDF7"><StackPanel Margin="7">
+<TextBlock Text="2. Paint where the GIF may appear" FontSize="19" FontWeight="Bold"/><TextBlock Text="The painted spot is a fence: your GIF cannot show outside it. Changing tools keeps the painted spot."/>
+<TextBlock Text="Which spot are you editing?"/><ComboBox x:Name="Areas" DisplayMemberPath="Name" SelectionChanged="AreaChanged"/><Button Content="Paint or tidy this spot..." Click="Paint" Background="#63D9CA"/>
+<TextBlock Text="In the painting window: use Fill color and click your patch. Use Paint add for missing bits and Paint erase for mistakes. Undo selection / Ctrl+Z fixes a brush mistake. Click Done to come back."/>
+<Button Content="Allow the GIF anywhere on this picture" Click="Whole"/><TextBlock Text="This paints the whole mask. The GIF still keeps its own size and position, and transparent parts let the original show through." Foreground="#AFC0D8"/>
+<Button Content="Add another independent GIF spot" Click="AddArea"/><TextBlock Text="Paint the new spot, then choose its own GIF in step 3. You can keep up to 8 spots. The painting window also has rename, enable, reorder and remove tools." Foreground="#AFC0D8"/><TextBlock x:Name="AreaState" Foreground="#AFC0D8"/>
+<Button Content="Next: choose my GIF" Tag="2" Click="Next" Background="#63D9CA"/>
+</StackPanel></ScrollViewer></TabItem>
+<TabItem Header="3 GIF"><ScrollViewer VerticalScrollBarVisibility="Auto" Foreground="#E8EDF7"><StackPanel Margin="7">
+<TextBlock Text="3. Choose your moving sticker" FontSize="19" FontWeight="Bold"/><TextBlock Text="This GIF belongs to the spot chosen in step 2. Other spots keep their own GIFs and settings."/>
+<Button Content="Choose a GIF file..." Click="ChooseGif" Background="#63D9CA"/><TextBlock Text="Detail for the next GIF you choose (larger uses more memory):"/><ComboBox x:Name="Detail" SelectedIndex="1"><ComboBoxItem Content="256 - small and light"/><ComboBoxItem Content="512 - recommended"/><ComboBoxItem Content="1024 - more detail"/></ComboBox>
+<TextBlock x:Name="GifState" Text="No GIF for this spot yet." Foreground="#AFC0D8"/><Button Content="Fit GIF inside my painted spot" Click="Fit"/><TextBlock Text="Fit keeps the GIF's shape and centers it in your painted spot. If part is hidden by the mask, make it smaller or tidy the spot. GIF transparency shows your original picture." Foreground="#AFC0D8"/>
+<TextBlock Text="Playback speed (1 = the GIF's normal timing)"/><Slider x:Name="Speed" Minimum="0.1" Maximum="4" Value="1" ValueChanged="Changed"/><TextBlock Text="{Binding ElementName=Speed,Path=Value,StringFormat={}{0:0.##}x}" HorizontalAlignment="Right"/>
+<Expander Header="Move, resize or brighten the sticker" Foreground="#C4D2E8" Margin="4,8"><StackPanel>
+<TextBlock Text="Width - fraction of the whole picture"/><Slider x:Name="SizeX" Minimum="0.01" Maximum="1" Value="1" ValueChanged="Changed"/><TextBlock Text="Height - fraction of the whole picture"/><Slider x:Name="SizeY" Minimum="0.01" Maximum="1" Value="1" ValueChanged="Changed"/>
+<TextBlock Text="Left / right position (0 = left, 1 = right)"/><Slider x:Name="PosX" Minimum="0" Maximum="1" Value="0.5" ValueChanged="Changed"/><TextBlock Text="Up / down position (0 = bottom, 1 = top)"/><Slider x:Name="PosY" Minimum="0" Maximum="1" Value="0.5" ValueChanged="Changed"/>
+<TextBlock Text="Turn the sticker (-180 to 180 degrees)"/><Slider x:Name="Rotation" Minimum="-180" Maximum="180" Value="0" ValueChanged="Changed"/><TextBlock Text="Brightness (1 = normal; a halo needs world bloom)"/><Slider x:Name="Brightness" Minimum="0" Maximum="8" Value="1" ValueChanged="Changed"/>
+<Button Content="Reset speed / brightness and fit again" Click="ResetLook"/>
+</StackPanel></Expander>
+<TextBlock Text="GIFs loop here and in Unity using their frame delays. Very short delays use a 20 ms minimum; zero uses 100 ms. No audio is included. This is a flat texture sticker, not a screen floating above your avatar." Foreground="#AFC0D8"/>
+<Button Content="Next: put it on my avatar" Tag="3" Click="Next" Background="#63D9CA"/>
+</StackPanel></ScrollViewer></TabItem>
+<TabItem Header="4 Apply"><ScrollViewer VerticalScrollBarVisibility="Auto" Foreground="#E8EDF7"><StackPanel Margin="7">
+<TextBlock Text="4. Put the GIF on your avatar" FontSize="19" FontWeight="Bold"/><TextBlock Text="Open this same project and your avatar's scene in Unity. Leave Play mode off. The connector sets itself up; no code editing is needed."/>
+<Button Content="Connect and find my avatar parts" Click="Connect"/><TextBlock x:Name="ConnectionState" Foreground="#AFC0D8"/><TextBlock Text="Choose the exact avatar part and material slot:"/><ComboBox x:Name="Targets" DisplayMemberPath="label" SelectionChanged="TargetChanged"/>
+<Button x:Name="ApplyButton" Content="Create and apply my GIF stickers" Click="Apply" IsEnabled="False" Background="#63D9CA" FontWeight="Bold" FontSize="16"/><Button x:Name="RestoreButton" Content="Undo my last GIF material change" Click="Restore" IsEnabled="False"/>
+<TextBlock Text="Wait for Applied, then save the scene in Unity (Ctrl+S). This changes only the chosen material slot. It does not upload your avatar." Foreground="#AFC0D8"/>
+<TextBlock Text="This uses a new unlit PC shader, so the original material's lighting and special features can look different. Each workflow replaces the whole slot: a GIF apply does not merge an earlier scrolling or void material." Foreground="#AFC0D8"/>
+<Expander Header="Only create files, without assigning a material" Foreground="#C4D2E8"><Button Content="Create GIF material files only" Click="ExportOnly"/></Expander>
+</StackPanel></ScrollViewer></TabItem>
+</TabControl>
+<DockPanel Grid.Column="1" Margin="8"><TextBlock DockPanel.Dock="Top" Text="YOUR MOVING STICKER PREVIEW" FontSize="17" FontWeight="Bold"/>
+<StackPanel DockPanel.Dock="Bottom"><CheckBox x:Name="Play" Content="Play the GIF preview" IsChecked="True"/><Button Content="Restart preview from the beginning" Click="Restart"/><TextBlock Text="The preview shows your flat texture. Check it on the 3D avatar in Unity: its UVs can stretch, mirror or repeat a sticker. Preview pause does not pause Unity." Foreground="#AFC0D8"/></StackPanel>
+<Border Background="#202838" BorderBrush="#52647F" BorderThickness="1" CornerRadius="7" Padding="6"><Grid><TextBlock x:Name="PreviewEmpty" Text="Your GIF will appear here. Try an example, or start at 1 Picture." VerticalAlignment="Center" HorizontalAlignment="Center" Margin="25"/><Image x:Name="Preview" Stretch="Uniform"/></Grid></Border>
+</DockPanel>
+</Grid></DockPanel></UserControl>
